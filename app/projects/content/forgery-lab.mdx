@@ -1,0 +1,36 @@
+---
+title: 'Forgery Lab — AI Detector Stress Test'
+publishedAt: '2026-11-22'
+summary: 'Built at the NYC Non-Slop Hackathon: AI forgers attack an AI-text detector with fake paragraphs in the voice of real documents, and the results become a plain-English trust report.'
+tech: 'Python, FastAPI, Modal, vLLM, Reducto, Pangram, LLM agents'
+image: '/images/forgery-lab.png'
+source: 'https://github.com/sisodiajatin/Forgery-Lab'
+---
+
+Schools, hiring teams and publishers use AI detectors to make real decisions, but
+rarely check how well a detector works on their own kind of writing. Forgery Lab
+does: AI forgers write fake paragraphs in the voice of real human documents, rewrite
+them every time the detector catches them, and the outcome is summarised as a
+trust report. It was built at the NYC Non-Slop Hackathon, and the
+[live site](https://jatinsisodiausa--forgery-lab-web.us-east.modal.run) is still up.
+
+## What it found
+
+The benchmark ran 427 valid attacks by four forger models on four human-written
+documents (a science paper, a court opinion, a government report and a policy
+speech), with up to three rewrites each. The detector, Pangram, caught 84.3% of
+forgeries on the first try and wrongly flagged none of the 156 real human
+paragraphs. About a third (32.6%) still got through after rewrites, ranging from
+2.7% to 70.1% depending on the forger model, and it was weakest on dense
+government and legal prose. The verdict: a strong first filter that is fair to
+humans, but not proof on its own.
+
+## How it works
+
+Documents are parsed into paragraphs with Reducto, and a Hermes agent picks topics
+the document doesn't cover. Four forgers attack in parallel, one of them a Hermes-3
+8B model self-hosted on a Modal GPU with vLLM. Forgeries that copy or paraphrase
+the source are rejected, and every number the agent writes is checked against the
+measured data. The web app, also on Modal, has a human round where visitors try to
+spot the forgeries, and an upload page that builds a playable board from any PDF
+in about 17 seconds, with per-visitor rate limits.
