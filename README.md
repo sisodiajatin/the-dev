@@ -1,74 +1,55 @@
-# Personal site
+# the-dev
 
-Portfolio, blog, and project index. Next.js App Router with MDX content.
+The source of [the-dev-five.vercel.app](https://the-dev-five.vercel.app).
 
-## Start here
-
-Everything personal lives in one file: **[`app/lib/profile.ts`](app/lib/profile.ts)**.
-
-Your name, role, location, links, employment history, bio, SEO copy and the
-machine-readable dossier at `/llms.txt` are all defined there. No component
-hardcodes a personal detail — change a value once and it propagates to the
-homepage, metadata, OG images, RSS and JSON-LD.
-
-Search that file for `TODO` to find every placeholder that still needs your data.
-
-## Running locally
+Next.js (App Router), React and TypeScript. No UI or animation libraries.
 
 ```bash
 npm install
+npm run dev      # http://localhost:3000
+npm run build    # type-checks and pre-renders every page
 ```
 
-```bash
-npm run dev
-```
+Needs Node 20.9 or newer. Use `localhost` rather than `127.0.0.1` in development, because Next.js blocks the latter.
 
-Then open <http://localhost:3000>.
+## Where to change things
 
-No environment variables are required. Copy `.env.example` to `.env` if you want
-Google Analytics.
+| To change | Edit |
+|---|---|
+| Bio, stack, writing, experience, contact links, site URL | `content/site.ts` |
+| Projects, case studies, which cards fly in the intro | `content/projects.ts` |
+| Resume | `public/resume.pdf` |
+| Colors, spacing, type | the tokens at the top of `app/globals.css` |
+| Intro speed and path | `FLY_MS`, `GAP_MS` and `PATH` in `lib/flight.ts` |
+| Hover orbit speed | `LAP_MS` in `lib/orbit.ts` |
 
-> **Don't delete `.next/` while `npm run dev` is running.** Turbopack keeps a
-> persistent cache database in there; pulling it out from under a live dev
-> server corrupts it, and the server keeps running while serving nothing but
-> `Internal Server Error`. Stop the dev server first, then `rm -rf .next`, then
-> start it again. Same applies to running `npm run build` alongside `npm run
-> dev` — they share `.next/`.
+To add a project, follow the three steps at the top of `content/projects.ts`.
 
-## Adding content
+## How the intro works
 
-| What | Where |
-| --- | --- |
-| Blog post | `app/blog/posts/<slug>.mdx` |
-| Project | `app/projects/content/<slug>.mdx` |
-| Images, resume, logos | `public/` — see [`public/README.md`](public/README.md) |
-
-Both content types use the same frontmatter shape (`title`, `publishedAt`,
-`summary`, optional `image`; projects add `tech`). The starter files in each
-directory document the details — delete them once you have real content.
-
-## Stack
-
-- **Framework** — Next.js 16 (App Router, Turbopack)
-- **Styling** — Tailwind CSS v4
-- **Content** — MDX via `next-mdx-remote`, GitHub-flavoured markdown
-- **SEO** — sitemap, robots, RSS, JSON-LD, on-demand OG images, `/llms.txt`
-- **Analytics** — Vercel Analytics + Speed Insights, optional Google Analytics
+`<html data-intro>` moves through `wait`, `fly` and `type`, then is removed. A small inline script in
+`app/layout.tsx` sets `wait` before first paint, `components/intro.tsx` runs the sequence, and the CSS
+does the text wipe. It is skipped for visitors who prefer reduced motion, and the page still shows in
+full if JavaScript is off.
 
 ## Deploying
 
-Set the environment variables from `.env.example`, then point
-`baseUrl` in `app/lib/profile.ts` at your real domain before the first deploy —
-it is what canonical URLs, the sitemap, RSS and OG images are built from.
+Vercel deploys `main` to production, and every other branch to its own preview. If the address ever
+changes, update `site.url` in `content/site.ts`, since link previews, the sitemap and the feed use it.
 
-## Credits
+Vercel Analytics and Speed Insights are on. Google Analytics loads only if
+`NEXT_PUBLIC_GOOGLE_ANALYTICS_ID` is set.
 
-Built on the open-source portfolio by
-[Sagar Tamang](https://github.com/SAGAR-TAMANG/sagartamang.com), MIT licensed.
-The original copyright notice is retained in [`license.txt`](license.txt) as the
-license requires.
+## Other addresses
 
-## License
+`/rss` and `/llms.txt` are built from `content/`. Addresses from the previous version of the site
+(`/projects/...`, `/blog`, `/og`) redirect; see `next.config.ts`.
 
-MIT.
-"# the-dev" 
+## Credit
+
+Layout and motion are modeled on [jackhillery.com](https://www.jackhillery.com/). The code, writing and images are original
+to this project, apart from the patent figures, which come from public-domain US design patents.
+
+The previous version was built on the MIT-licensed portfolio by
+[Sagar Tamang](https://github.com/SAGAR-TAMANG/sagartamang.com). The feed and `/llms.txt` are adapted from it, so its
+notice stays in [`license.txt`](license.txt).

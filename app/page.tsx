@@ -1,61 +1,65 @@
-import MainHeader from './components/header'
-import Current from './components/current'
-import Previous from './components/previous'
-import Writings from './components/writings'
-import Builds from './components/builds'
-import Contact from './components/contact'
-import Reveal from './components/reveal'
-import { baseUrl, dossier, homepage, identity, sameAs } from './lib/profile'
+import type { Metadata } from 'next'
+import { CopyEmail } from '@/components/copy-email'
+import { Intro } from '@/components/intro'
+import { Lines } from '@/components/lines'
+import { Marquee } from '@/components/marquee'
+import { LinkRows, Section } from '@/components/section'
+import { WorkList } from '@/components/work-list'
+import { projects } from '@/content/projects'
+import { bio, contact, dossier, experience, site, stack, writing } from '@/content/site'
 
-export default function Page() {
-  const knowsAbout = Object.values(dossier.skills).flat()
+const rows = projects.map(({ slug, title, cards }) => ({ slug, title, cards }))
 
-  const personJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: identity.name,
-    ...(identity.handle ? { alternateName: [identity.handle, `@${identity.handle}`] } : {}),
-    url: baseUrl,
-    image: `${baseUrl}/icon`,
-    jobTitle: identity.role,
-    ...(homepage.current
-      ? {
-          worksFor: {
-            '@type': 'Organization',
-            name: homepage.current.company,
-            ...(homepage.current.url ? { url: homepage.current.url } : {}),
-          },
-        }
-      : {}),
-    ...(knowsAbout.length ? { knowsAbout } : {}),
-    ...(sameAs.length ? { sameAs } : {}),
-  }
+export const metadata: Metadata = {
+  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss' } },
+}
 
+// Tells search engines who the site is about.
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  jobTitle: site.role,
+  sameAs: contact.links.filter(({ title }) => title === 'GitHub' || title === 'LinkedIn').map(({ href }) => href),
+  knowsAbout: Object.values(dossier.skills).flat(),
+}
+
+export default function Home() {
   return (
-    <div className="flex flex-col gap-figma-outside-gap">
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-      />
-      <Reveal index={0}>
-        <MainHeader />
-      </Reveal>
-      <Reveal index={1}>
-        <Current />
-      </Reveal>
-      <Reveal index={2}>
-        <Previous />
-      </Reveal>
-      <Reveal index={3}>
-        <Writings />
-      </Reveal>
-      <Reveal index={4}>
-        <Builds />
-      </Reveal>
-      <Reveal index={5}>
-        <Contact />
-      </Reveal>
-    </div>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+      <Intro />
+      <main className="column home" id="content" tabIndex={-1}>
+        <header>
+          {bio.map((text, i) => <Lines key={text} as={i ? 'p' : 'h1'}>{text}</Lines>)}
+        </header>
+
+        <Section id="stack" title="Building with">
+          <Marquee items={stack} />
+        </Section>
+
+        <Section id="work" title="Selected work">
+          <WorkList projects={rows} />
+        </Section>
+
+        <Section id="writing" title="Writing">
+          <LinkRows items={writing} />
+        </Section>
+
+        <Section id="experience" title="Experience">
+          <ul className="rows plain">
+            {experience.map(({ role, years }) => (
+              <li key={role}><span data-line="">{role}</span><span data-line="">{years}</span></li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section id="contact" title="Contact">
+          <p data-line="">{contact.lead} <CopyEmail email={site.email} /></p>
+          <LinkRows items={contact.links} />
+        </Section>
+      </main>
+    </>
   )
 }
