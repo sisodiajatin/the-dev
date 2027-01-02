@@ -6,19 +6,22 @@ const securityHeaders = [
   // Stops this site being framed by others.
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   // Only capabilities the site genuinely never uses.
-  {
-    key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
-  },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
 ]
 
-// NOTE: no Content-Security-Policy here on purpose. The site loads Google
-// Fonts, Google Analytics and Vercel Analytics, so a CSP needs a
-// report-only rollout against real traffic before it can be enforced.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }]
+  },
+  // Addresses from the previous version of the site, so links already out there keep working.
+  async redirects() {
+    return [
+      { source: '/projects', destination: '/', permanent: true },
+      { source: '/projects/:slug', destination: '/work/:slug', permanent: true },
+      { source: '/blog/:path*', destination: '/#writing', permanent: false },
+      { source: '/og', destination: '/og/home.jpg', permanent: true },
+    ]
   },
 }
 
